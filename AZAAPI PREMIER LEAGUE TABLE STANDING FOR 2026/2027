@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Azaapi Premier League Table</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;padding:10px;background:#f4f4f4}
+h2{text-align:center}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{border:1px solid #ddd;padding:8px;text-align:center;font-size:14px}
+th{background:#37003c;color:white}
+tr:nth-child(-n+4){border-left:4px solid green}
+input{width:40px;text-align:center;padding:5px}
+button{padding:10px;width:100%;background:#37003c;color:white;border:none;margin-top:10px;font-size:16px}
+select{padding:6px}
+.box{background:white;padding:10px;margin-bottom:10px;border-radius:8px}
+</style>
+</head>
+<body>
+
+<h2>⚽ Azaapi Premier League Table Standings</h2>
+
+<div class="box">
+<h3>Add Match Result</h3>
+<select id="home"></select> 
+<input type="number" id="homeGoals" placeholder="0"> - 
+<input type="number" id="awayGoals" placeholder="0">
+<select id="away"></select>
+<button onclick="addMatch()">Add Result</button>
+<button onclick="resetTable()" style="background:red">Reset Table</button>
+</div>
+
+<table>
+<thead>
+<tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+<h3>Results</h3>
+<div id="results"></div>
+
+<script>
+let teams = ["Escom United FC","Emvetre Valley FC","No Fear FC","Amualiku FC","Gbanga FC","Modern Kings FC","Dondi United FC","Valley View FC","Scapiom FC","Ozurugo Valley FC"];
+
+let stats = {};
+teams.forEach(t => stats[t] = {P:0,W:0,D:0,L:0,GF:0,GA:0,GD:0,Pts:0});
+let matches = [];
+
+let homeSel = document.getElementById("home");
+let awaySel = document.getElementById("away");
+teams.forEach(t => {
+  homeSel.innerHTML += `<option>${t}</option>`;
+  awaySel.innerHTML += `<option>${t}</option>`;
+});
+awaySel.selectedIndex = 1;
+
+function addMatch(){
+  let h = homeSel.value, a = awaySel.value;
+  let hg = parseInt(document.getElementById("homeGoals").value);
+  let ag = parseInt(document.getElementById("awayGoals").value);
+  if(h===a){alert("Home and Away cannot be same");return;}
+  if(isNaN(hg)||isNaN(ag)){alert("Enter goals");return;}
+
+  let hs = stats[h], as = stats[a];
+  hs.P++; as.P++;
+  hs.GF+=hg; hs.GA+=ag; as.GF+=ag; as.GA+=hg;
+  if(hg>ag){hs.W++; as.L++; hs.Pts+=3;}
+  else if(hg<ag){as.W++; hs.L++; as.Pts+=3;}
+  else{hs.D++; as.D++; hs.Pts+=1; as.Pts+=1;}
+  hs.GD = hs.GF - hs.GA; as.GD = as.GF - as.GA;
+
+  matches.push(`${h} ${hg} - ${ag} ${a}`);
+  document.getElementById("results").innerHTML = matches.map(m=>`<p>${m}</p>`).join("");
+  render();
+}
+
+function render(){
+  let sorted = teams.sort((a,b)=>{
+    if(stats[b].Pts!==stats[a].Pts) return stats[b].Pts-stats[a].Pts;
+    if(stats[b].GD!==stats[a].GD) return stats[b].GD-stats[a].GD;
+    return stats[b].GF-stats[a].GF;
+  });
+  let html="";
+  sorted.forEach((t,i)=>{
+    let s=stats[t];
+    html+=`<tr><td>${i+1}</td><td style="text-align:left"><b>${t}</b></td><td>${s.P}</td><td>${s.W}</td><td>${s.D}</td><td>${s.L}</td><td>${s.GF}</td><td>${s.GA}</td><td>${s.GD}</td><td><b>${s.Pts}</b></td></tr>`;
+  });
+  document.getElementById("tableBody").innerHTML=html;
+}
+
+function resetTable(){
+  teams.forEach(t => stats[t] = {P:0,W:0,D:0,L:0,GF:0,GA:0,GD:0,Pts:0});
+  matches=[]; document.getElementById("results").innerHTML=""; render();
+}
+render();
+</script>
+</body>
+</html>
